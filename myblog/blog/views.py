@@ -6,6 +6,9 @@ from django.contrib import messages
 from blog.forms import UserRegisterForm
 from django.core.paginator import Paginator
 from django.db.models import Q
+from rest_framework import viewsets
+
+from blog.serializers import PostSerializer
 
 from django.contrib.auth.decorators import login_required
 from django.utils.text import slugify
@@ -141,3 +144,12 @@ def register(request):
     else:
         form = UserRegisterForm()
     return render(request, "users/register.html", {"form": form})
+
+
+class PostViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = PostSerializer
+
+    def get_queryset(self):
+        return Post.objects.filter(published_at__lte=timezone.now()).order_by(
+            "-published_at"
+        )
